@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout Selector</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.goal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.goal-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 2px solid transparent;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+}
+.goal-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+.goal-card.selected {
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+.goal-card-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+}
+.goal-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+.goal-card-desc {
+    font-size: 13px;
+    color: #64748b;
+}
+.exercises-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 16px;
+}
+.exercises-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.exercises-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+.exercises-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+.exercise-item {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 12px;
+}
+.exercise-item:last-child { border-bottom: none; }
+.exercise-name {
+    font-weight: 600;
+    color: #334155;
+    font-size: 15px;
+}
+.exercise-meta {
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+}
+.exercise-meta-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+    margin-bottom: 2px;
+}
+.ws-intro {
+    color: #64748b;
+    margin-bottom: 24px;
+}
+@media (max-width: 600px) {
+    .exercise-item {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .exercise-name { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="workouts.html">Workouts</a>
+<a href="diet.html">Diet</a>
+<a href="workout-selector.html" class="active">Workout Selector</a>
+<a href="diet-selector.html">Diet Selector</a>
+<a href="smart-fitness.html">Smart Fitness</a>
+<a href="reports.html">Reports</a>
+</nav>
+
+<div class="container">
+
+<h2>Workout Selector</h2>
+<p class="ws-intro">Choose your workout goal to view a tailored exercise routine.</p>
+
+<div class="goal-grid" id="goal-grid">
+  <div class="goal-card" data-goal="Weight Loss" data-color="#f59e0b" onclick="selectGoal(this)">
+    <div class="goal-card-icon">🔥</div>
+    <div class="goal-card-title">Weight Loss</div>
+    <div class="goal-card-desc">Burn fat & boost endurance</div>
+  </div>
+  <div class="goal-card" data-goal="Muscle Gain" data-color="#3b82f6" onclick="selectGoal(this)">
+    <div class="goal-card-icon">💪</div>
+    <div class="goal-card-title">Muscle Gain</div>
+    <div class="goal-card-desc">Hypertrophy & heavy lifts</div>
+  </div>
+  <div class="goal-card" data-goal="Cardio" data-color="#10b981" onclick="selectGoal(this)">
+    <div class="goal-card-icon">🏃</div>
+    <div class="goal-card-title">Cardio</div>
+    <div class="goal-card-desc">Heart health & stamina</div>
+  </div>
+  <div class="goal-card" data-goal="Strength" data-color="#8b5cf6" onclick="selectGoal(this)">
+    <div class="goal-card-icon">🏋️</div>
+    <div class="goal-card-title">Strength</div>
+    <div class="goal-card-desc">Raw power & control</div>
+  </div>
+</div>
+
+<div id="exercises-container"></div>
+
+<footer>
+  <p>Fitness Tracker App &copy; 2024</p>
+</footer>
+
+</div>
+
+<script>
+const workoutPlans = {
+  'Weight Loss': {
+    icon: '🔥',
+    color: '#f59e0b',
+    exercises: [
+      { name: 'Jumping Jacks', sets: 3, reps: '30 sec', duration: '5 min' },
+      { name: 'Burpees', sets: 3, reps: '12', duration: '6 min' },
+      { name: 'Mountain Climbers', sets: 3, reps: '20', duration: '5 min' },
+      { name: 'High Knees', sets: 3, reps: '30 sec', duration: '5 min' },
+      { name: 'Jump Rope', sets: 4, reps: '1 min', duration: '8 min' },
+    ],
+  },
+  'Muscle Gain': {
+    icon: '💪',
+    color: '#3b82f6',
+    exercises: [
+      { name: 'Bench Press', sets: 4, reps: '8-10', duration: '10 min' },
+      { name: 'Squats', sets: 4, reps: '8-10', duration: '10 min' },
+      { name: 'Deadlifts', sets: 3, reps: '6-8', duration: '8 min' },
+      { name: 'Overhead Press', sets: 3, reps: '10', duration: '7 min' },
+      { name: 'Barbell Rows', sets: 4, reps: '10', duration: '9 min' },
+    ],
+  },
+  Cardio: {
+    icon: '🏃',
+    color: '#10b981',
+    exercises: [
+      { name: 'Running', sets: 1, reps: '3 km', duration: '20 min' },
+      { name: 'Cycling', sets: 1, reps: '5 km', duration: '15 min' },
+      { name: 'Rowing Machine', sets: 3, reps: '500 m', duration: '12 min' },
+      { name: 'Stair Climber', sets: 1, reps: '10 floors', duration: '10 min' },
+      { name: 'Elliptical', sets: 1, reps: '2 km', duration: '15 min' },
+    ],
+  },
+  Strength: {
+    icon: '🏋️',
+    color: '#8b5cf6',
+    exercises: [
+      { name: 'Pull-Ups', sets: 4, reps: '6-8', duration: '8 min' },
+      { name: 'Dips', sets: 3, reps: '10', duration: '6 min' },
+      { name: 'Lunges', sets: 3, reps: '12 each', duration: '7 min' },
+      { name: 'Plank Hold', sets: 3, reps: '45 sec', duration: '5 min' },
+      { name: "Farmer's Carry", sets: 3, reps: '40 m', duration: '6 min' },
+    ],
+  },
+};
+
+function selectGoal(card) {
+    document.querySelectorAll('.goal-card').forEach(c => {
+        c.classList.remove('selected');
+        c.style.borderColor = 'transparent';
+    });
+
+    card.classList.add('selected');
+    const color = card.getAttribute('data-color');
+    card.style.borderColor = color;
+
+    const goalKey = card.getAttribute('data-goal');
+    const plan = workoutPlans[goalKey];
+
+    const container = document.getElementById('exercises-container');
+    container.innerHTML = `
+        <div class="exercises-card">
+            <div class="exercises-header">
+                <div class="exercises-dot" style="background-color: ${plan.color};"></div>
+                <div class="exercises-title">${plan.icon} ${goalKey} Routine</div>
+            </div>
+            ${plan.exercises.map(ex => `
+                <div class="exercise-item">
+                    <div class="exercise-name">${ex.name}</div>
+                    <div class="exercise-meta">
+                        <div class="exercise-meta-label">Sets</div>
+                        <div>${ex.sets}</div>
+                    </div>
+                    <div class="exercise-meta">
+                        <div class="exercise-meta-label">Reps</div>
+                        <div>${ex.reps}</div>
+                    </div>
+                    <div class="exercise-meta">
+                        <div class="exercise-meta-label">Duration</div>
+                        <div>${ex.duration}</div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>
+

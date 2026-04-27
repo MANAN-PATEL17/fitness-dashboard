@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboard.html" class="active">Dashboard</a>
+<a href="workouts.html">Workouts</a>
+<a href="diet.html">Diet</a>
+<a href="workout-selector.html">Workout Selector</a>
+<a href="diet-selector.html">Diet Selector</a>
+<a href="smart-fitness.html">Smart Fitness</a>
+<a href="reports.html">Reports</a>
+</nav>
+
+<div class="container">
+
+<h2>Dashboard</h2>
+
+<div class="grid-3">
+  <div class="stat-card">
+    <div class="stat-label">Calories Burned</div>
+    <div class="stat-number" id="dash-calories">0</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-label">Workouts</div>
+    <div class="stat-number" id="dash-workouts">0</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Active Days</div>
+    <div class="stat-number" id="dash-days">0</div>
+  </div>
+</div>
+
+<div class="chart-box">
+  <canvas id="chart"></canvas>
+</div>
+
+<footer>
+  <p>Fitness Tracker App &copy; 2024</p>
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const API = 'http://localhost:3000/api';
+let myChart = null;
+
+async function loadDashboard() {
+    try {
+        const res = await fetch(API + '/stats');
+        const data = await res.json();
+        
+        document.getElementById('dash-calories').textContent = data.caloriesBurned;
+        document.getElementById('dash-workouts').textContent = data.workoutCount;
+        document.getElementById('dash-days').textContent = data.activeDays;
+        
+        updateChart(data.chartData);
+    } catch (err) {
+        document.getElementById('dash-calories').textContent = '?';
+        document.getElementById('dash-workouts').textContent = '?';
+        document.getElementById('dash-days').textContent = '?';
+    }
+}
+
+function updateChart(chartData) {
+    const ctx = document.getElementById('chart');
+    
+    const labels = chartData.map(d => {
+        const date = new Date(d.day);
+        return date.toLocaleDateString('en-US', { weekday: 'short' });
+    });
+    const values = chartData.map(d => d.calories);
+    
+    // Fallback if no data
+    if (labels.length === 0) {
+        labels.push('No Data');
+        values.push(0);
+    }
+    
+    if (myChart) {
+        myChart.destroy();
+    }
+    
+    myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Calories Burned',
+                data: values,
+                backgroundColor: '#14b8a6',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
+

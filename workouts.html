@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workouts</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="workouts.html" class="active">Workouts</a>
+<a href="diet.html">Diet</a>
+<a href="workout-selector.html">Workout Selector</a>
+<a href="diet-selector.html">Diet Selector</a>
+<a href="smart-fitness.html">Smart Fitness</a>
+<a href="reports.html">Reports</a>
+</nav>
+
+<div class="container">
+
+<h2>Workouts</h2>
+
+<div class="form-section">
+  <h3>Add New Workout</h3>
+  <div id="workout-msg" class="msg"></div>
+  <form id="workout-form">
+    <div class="form-group">
+      <label>Workout Name</label>
+      <input type="text" id="w-name" placeholder="e.g. Push-ups" required>
+    </div>
+    <div class="form-group">
+      <label>Duration (minutes)</label>
+      <input type="number" id="w-duration" placeholder="e.g. 15" required>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="w-category" required>
+        <option value="">Select category</option>
+        <option value="Upper Body">Upper Body</option>
+        <option value="Lower Body">Lower Body</option>
+        <option value="Cardio">Cardio</option>
+        <option value="Flexibility">Flexibility</option>
+        <option value="Core">Core</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Workout</button>
+  </form>
+</div>
+
+<div id="workout-list" class="grid-3">
+  <div class="loading">Loading workouts...</div>
+</div>
+
+<footer>
+  <p>Fitness Tracker App &copy; 2024</p>
+</footer>
+
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+function showMsg(id, text, isError) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg show ' + (isError ? 'msg-error' : 'msg-success');
+    setTimeout(() => el.className = 'msg', 3000);
+}
+
+async function loadWorkouts() {
+    try {
+        const res = await fetch(API + '/workouts');
+        const data = await res.json();
+        const container = document.getElementById('workout-list');
+        if (data.length === 0) {
+            container.innerHTML = '<p style="color:#94a3b8;text-align:center;">No workouts yet. Add one above!</p>';
+            return;
+        }
+        container.innerHTML = data.map(w => `
+            <div class="card">
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <div class="card-icon">${getIcon(w.category)}</div>
+                        <h3>${w.name}</h3>
+                        <p>${w.duration} minutes &middot; ${w.category}</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteWorkout(${w.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        document.getElementById('workout-list').innerHTML = '<p style="color:#ef4444;text-align:center;">Failed to load workouts. Is the server running?</p>';
+    }
+}
+
+function getIcon(category) {
+    const icons = {
+        'Upper Body': '🏋️',
+        'Lower Body': '🦵',
+        'Cardio': '🏃',
+        'Flexibility': '🧘',
+        'Core': '💪'
+    };
+    return icons[category] || '⭐';
+}
+
+async function deleteWorkout(id) {
+    if (!confirm('Delete this workout?')) return;
+    try {
+        await fetch(API + '/workouts/' + id, { method: 'DELETE' });
+        loadWorkouts();
+    } catch (err) {
+        showMsg('workout-msg', 'Failed to delete workout', true);
+    }
+}
+
+document.getElementById('workout-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('w-name').value;
+    const duration = parseInt(document.getElementById('w-duration').value);
+    const category = document.getElementById('w-category').value;
+
+    try {
+        const res = await fetch(API + '/workouts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, duration, category })
+        });
+        if (res.ok) {
+            showMsg('workout-msg', 'Workout added successfully!');
+            document.getElementById('workout-form').reset();
+            loadWorkouts();
+        } else {
+            showMsg('workout-msg', 'Failed to add workout', true);
+        }
+    } catch (err) {
+        showMsg('workout-msg', 'Server error. Is the backend running?', true);
+    }
+});
+
+loadWorkouts();
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diet</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="workouts.html">Workouts</a>
+<a href="diet.html" class="active">Diet</a>
+<a href="workout-selector.html">Workout Selector</a>
+<a href="diet-selector.html">Diet Selector</a>
+<a href="smart-fitness.html">Smart Fitness</a>
+<a href="reports.html">Reports</a>
+</nav>
+
+<div class="container">
+
+<h2>Diet</h2>
+
+<div class="form-section">
+  <h3>Add Food Entry</h3>
+  <div id="diet-msg" class="msg"></div>
+  <form id="diet-form">
+    <div class="form-group">
+      <label>Food Name</label>
+      <input type="text" id="d-food" placeholder="e.g. Rice" required>
+    </div>
+    <div class="form-group">
+      <label>Calories</label>
+      <input type="number" id="d-calories" placeholder="e.g. 200" required>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="d-category" required>
+        <option value="">Select category</option>
+        <option value="Carbs">Carbs</option>
+        <option value="Protein">Protein</option>
+        <option value="Dairy">Dairy</option>
+        <option value="Vegetables">Vegetables</option>
+        <option value="Fruits">Fruits</option>
+        <option value="Fats">Fats</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Food</button>
+  </form>
+</div>
+
+<div class="grid-3" id="diet-stats">
+  <div class="stat-card">
+    <div class="stat-label">Calories Today</div>
+    <div class="stat-number" id="stat-calories">0</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-label">Items</div>
+    <div class="stat-number" id="stat-items">0</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Categories</div>
+    <div class="stat-number" id="stat-categories">0</div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Food</th><th>Calories</th><th>Category</th><th>Action</th></tr>
+    </thead>
+    <tbody id="diet-table-body">
+      <tr><td colspan="4" class="loading">Loading diet entries...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer>
+  <p>Fitness Tracker App &copy; 2024</p>
+</footer>
+
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+function showMsg(id, text, isError) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg show ' + (isError ? 'msg-error' : 'msg-success');
+    setTimeout(() => el.className = 'msg', 3000);
+}
+
+async function loadDiet() {
+    try {
+        const res = await fetch(API + '/diet');
+        const data = await res.json();
+        const tbody = document.getElementById('diet-table-body');
+        
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">No diet entries yet. Add one above!</td></tr>';
+            updateStats(0, 0, 0);
+            return;
+        }
+        
+        const totalCalories = data.reduce((sum, d) => sum + d.calories, 0);
+        const categories = new Set(data.map(d => d.category)).size;
+        
+        updateStats(totalCalories, data.length, categories);
+        
+        tbody.innerHTML = data.map(d => `
+            <tr>
+                <td>${d.food_name}</td>
+                <td>${d.calories}</td>
+                <td>${d.category}</td>
+                <td><button class="btn btn-danger" onclick="deleteDiet(${d.id})">Delete</button></td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        document.getElementById('diet-table-body').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#ef4444;">Failed to load diet entries. Is the server running?</td></tr>';
+    }
+}
+
+function updateStats(calories, items, categories) {
+    document.getElementById('stat-calories').textContent = calories;
+    document.getElementById('stat-items').textContent = items;
+    document.getElementById('stat-categories').textContent = categories;
+}
+
+async function deleteDiet(id) {
+    if (!confirm('Delete this food entry?')) return;
+    try {
+        await fetch(API + '/diet/' + id, { method: 'DELETE' });
+        loadDiet();
+    } catch (err) {
+        showMsg('diet-msg', 'Failed to delete entry', true);
+    }
+}
+
+document.getElementById('diet-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const food_name = document.getElementById('d-food').value;
+    const calories = parseInt(document.getElementById('d-calories').value);
+    const category = document.getElementById('d-category').value;
+
+    try {
+        const res = await fetch(API + '/diet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ food_name, calories, category })
+        });
+        if (res.ok) {
+            showMsg('diet-msg', 'Food entry added successfully!');
+            document.getElementById('diet-form').reset();
+            loadDiet();
+        } else {
+            showMsg('diet-msg', 'Failed to add entry', true);
+        }
+    } catch (err) {
+        showMsg('diet-msg', 'Server error. Is the backend running?', true);
+    }
+});
+
+loadDiet();
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diet Selector</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.diet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.diet-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 2px solid transparent;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    user-select: none;
+}
+.diet-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+.diet-card.selected {
+    border-color: #14b8a6;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+.diet-card-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+}
+.diet-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+.diet-card-desc {
+    font-size: 13px;
+    color: #64748b;
+}
+.meal-plan-card {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 16px;
+}
+.meal-plan-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.meal-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+.meal-plan-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+.meal-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.meal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+.meal-item:last-child { border-bottom: none; }
+.meal-time {
+    font-weight: 600;
+    color: #475569;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.meal-food {
+    color: #334155;
+    font-size: 15px;
+    text-align: right;
+    max-width: 60%;
+}
+.diet-intro {
+    color: #64748b;
+    margin-bottom: 24px;
+}
+</style>
+</head>
+<body>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="workouts.html">Workouts</a>
+<a href="diet.html">Diet</a>
+<a href="workout-selector.html">Workout Selector</a>
+<a href="diet-selector.html" class="active">Diet Selector</a>
+<a href="smart-fitness.html">Smart Fitness</a>
+<a href="reports.html">Reports</a>
+</nav>
+
+<div class="container">
+
+<h2>Diet Selector</h2>
+<p class="diet-intro">Choose a diet plan below to view a sample daily meal plan.</p>
+
+<div class="diet-grid" id="diet-grid">
+  <div class="diet-card" data-diet="Veg" data-color="#10b981" onclick="selectDiet(this)">
+    <div class="diet-card-icon">🥗</div>
+    <div class="diet-card-title">Veg</div>
+    <div class="diet-card-desc">Plant-based nutrition</div>
+  </div>
+  <div class="diet-card" data-diet="Non-Veg" data-color="#ef4444" onclick="selectDiet(this)">
+    <div class="diet-card-icon">🍗</div>
+    <div class="diet-card-title">Non-Veg</div>
+    <div class="diet-card-desc">Animal protein focused</div>
+  </div>
+  <div class="diet-card" data-diet="Keto" data-color="#8b5cf6" onclick="selectDiet(this)">
+    <div class="diet-card-icon">🥑</div>
+    <div class="diet-card-title">Keto</div>
+    <div class="diet-card-desc">Low carb, high fat</div>
+  </div>
+  <div class="diet-card" data-diet="High Protein" data-color="#3b82f6" onclick="selectDiet(this)">
+    <div class="diet-card-icon">💪</div>
+    <div class="diet-card-title">High Protein</div>
+    <div class="diet-card-desc">Muscle building meals</div>
+  </div>
+  <div class="diet-card" data-diet="Weight Loss" data-color="#f59e0b" onclick="selectDiet(this)">
+    <div class="diet-card-icon">📉</div>
+    <div class="diet-card-title">Weight Loss</div>
+    <div class="diet-card-desc">Calorie deficit plan</div>
+  </div>
+</div>
+
+<div id="meal-plan-container"></div>
+
+<footer>
+  <p>Fitness Tracker App &copy; 2024</p>
+</footer>
+
+</div>
+
+<script>
+const dietPlans = {
+  Veg: {
+    icon: '🥗',
+    color: '#10b981',
+    meals: [
+      { time: 'Breakfast', food: 'Oatmeal with fruits & nuts' },
+      { time: 'Lunch', food: 'Brown rice, dal, mixed vegetables' },
+      { time: 'Snack', food: 'Greek yogurt with honey' },
+      { time: 'Dinner', food: 'Paneer tikka, roti, salad' },
+    ],
+  },
+  'Non-Veg': {
+    icon: '🍗',
+    color: '#ef4444',
+    meals: [
+      { time: 'Breakfast', food: 'Egg white omelette with toast' },
+      { time: 'Lunch', food: 'Grilled chicken breast, quinoa, broccoli' },
+      { time: 'Snack', food: 'Boiled eggs (2)' },
+      { time: 'Dinner', food: 'Baked salmon, sweet potato, asparagus' },
+    ],
+  },
+  Keto: {
+    icon: '🥑',
+    color: '#8b5cf6',
+    meals: [
+      { time: 'Breakfast', food: 'Avocado & cheese omelette' },
+      { time: 'Lunch', food: 'Caesar salad with grilled chicken & bacon' },
+      { time: 'Snack', food: 'Almonds & cheese cubes' },
+      { time: 'Dinner', food: 'Butter chicken (no rice), sautéed spinach' },
+    ],
+  },
+  'High Protein': {
+    icon: '💪',
+    color: '#3b82f6',
+    meals: [
+      { time: 'Breakfast', food: 'Protein smoothie (banana, whey, peanut butter)' },
+      { time: 'Lunch', food: 'Tuna salad, chickpeas, olive oil dressing' },
+      { time: 'Snack', food: 'Cottage cheese bowl' },
+      { time: 'Dinner', food: 'Lean beef steak, lentils, roasted veggies' },
+    ],
+  },
+  'Weight Loss': {
+    icon: '📉',
+    color: '#f59e0b',
+    meals: [
+      { time: 'Breakfast', food: 'Green tea, boiled eggs, whole wheat toast' },
+      { time: 'Lunch', food: 'Grilled fish, steamed veggies, small brown rice' },
+      { time: 'Snack', food: 'Cucumber slices with hummus' },
+      { time: 'Dinner', food: 'Soup, grilled tofu, salad (no carbs)' },
+    ],
+  },
+};
+
+function selectDiet(card) {
+    // Remove selected class from all cards
+    document.querySelectorAll('.diet-card').forEach(c => {
+        c.classList.remove('selected');
+        c.style.borderColor = 'transparent';
+    });
+
+    // Add selected class to clicked card
+    card.classList.add('selected');
+    const color = card.getAttribute('data-color');
+    card.style.borderColor = color;
+
+    const dietKey = card.getAttribute('data-diet');
+    const plan = dietPlans[dietKey];
+
+    const container = document.getElementById('meal-plan-container');
+    container.innerHTML = `
+        <div class="meal-plan-card">
+            <div class="meal-plan-header">
+                <div class="meal-dot" style="background-color: ${plan.color};"></div>
+                <div class="meal-plan-title">${plan.icon} ${dietKey} Meal Plan</div>
+            </div>
+            <ul class="meal-list">
+                ${plan.meals.map(m => `
+                    <li class="meal-item">
+                        <span class="meal-time">${m.time}</span>
+                        <span class="meal-food">${m.food}</span>
+                    </li>
+                `).join('')}
+            </ul>
+        </div>
+    `;
+}
+</script>
+
+</body>
+</html>
+

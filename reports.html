@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="workouts.html">Workouts</a>
+<a href="diet.html">Diet</a>
+<a href="workout-selector.html">Workout Selector</a>
+<a href="diet-selector.html">Diet Selector</a>
+<a href="smart-fitness.html">Smart Fitness</a>
+<a href="reports.html" class="active">Reports</a>
+</nav>
+
+<div class="container">
+
+<h2>Weekly Report</h2>
+
+<div class="grid-3">
+  <div class="stat-card">
+    <div class="stat-label">Total Calories</div>
+    <div class="stat-number" id="rep-calories">0</div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-label">Total Workouts</div>
+    <div class="stat-number" id="rep-workouts">0</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Avg Calories/Day</div>
+    <div class="stat-number" id="rep-avg">0</div>
+  </div>
+</div>
+
+<h3>Weekly Goals</h3>
+
+<div class="progress-wrap">
+  <div class="progress-label"><span>Calories Burned Goal</span><span id="lbl-cal">0%</span></div>
+  <div class="progress-bar">
+    <div class="progress-fill green" id="bar-cal" style="width: 0%;">0%</div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label"><span>Workout Sessions Goal</span><span id="lbl-work">0%</span></div>
+  <div class="progress-bar">
+    <div class="progress-fill blue" id="bar-work" style="width: 0%;">0%</div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label"><span>Diet Target</span><span id="lbl-diet">0%</span></div>
+  <div class="progress-bar">
+    <div class="progress-fill orange" id="bar-diet" style="width: 0%;">0%</div>
+  </div>
+</div>
+
+<footer>
+  <p>Fitness Tracker App &copy; 2024</p>
+</footer>
+
+</div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+async function loadReports() {
+    try {
+        const res = await fetch(API + '/reports');
+        const data = await res.json();
+        
+        document.getElementById('rep-calories').textContent = data.totalCalories;
+        document.getElementById('rep-workouts').textContent = data.totalWorkouts;
+        document.getElementById('rep-avg').textContent = data.avgCalories;
+        
+        updateBar('bar-cal', 'lbl-cal', data.calorieGoal);
+        updateBar('bar-work', 'lbl-work', data.workoutGoal);
+        updateBar('bar-diet', 'lbl-diet', data.dietGoal);
+    } catch (err) {
+        document.getElementById('rep-calories').textContent = '?';
+        document.getElementById('rep-workouts').textContent = '?';
+        document.getElementById('rep-avg').textContent = '?';
+    }
+}
+
+function updateBar(barId, labelId, percent) {
+    const p = Math.min(percent, 100);
+    document.getElementById(barId).style.width = p + '%';
+    document.getElementById(barId).textContent = p + '%';
+    document.getElementById(labelId).textContent = p + '%';
+}
+
+loadReports();
+</script>
+
+</body>
+</html>
+
